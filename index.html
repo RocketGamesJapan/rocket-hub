@@ -75,7 +75,6 @@ body.light .pill{color:#374151}
 <section id="t1" class="space-y-4">
  <button class="w-full py-6 rounded-2xl bg-sky-500 text-white text-xl font-extrabold" data-a="scan" data-i="q1">📷 Scan barcode</button>
  <button class="w-full py-3 rounded-2xl bg-[#12131C] border border-sky-400/40 text-sky-300 font-bold" data-a="shelf">📚 Shelf scan (keep scanning, review the list)</button>
- <button class="w-full py-3 rounded-2xl bg-[#12131C] border border-white/10 text-gray-200 font-bold" data-a="trip">🧾 Trip summary</button>
  <button class="w-full py-3 rounded-2xl bg-[#12131C] border border-white/10 text-gray-200 font-bold" data-a="rapid">⚡ Rapid add to comps (Mercari, Yahoo...)</button>
  <div class="card space-y-3">
   <div class="flex gap-2">
@@ -83,8 +82,6 @@ body.light .pill{color:#374151}
    <button class="btn bg-sky-600 text-white shrink-0" data-a="add" data-i="comp">New comp</button>
   </div>
   <div id="pills" class="flex gap-2 overflow-x-auto pb-1"></div>
-  <details><summary class="text-sm text-gray-300 cursor-pointer">🕘 Recent scans <span id="recCount"></span></summary><div id="recList" class="mt-2"></div></details>
-  <details><summary class="text-sm text-yellow-300 cursor-pointer">★ Watchlist <span id="wCount"></span></summary><div id="wList" class="mt-2 space-y-2"></div></details>
  </div>
  <div id="shelfBox" class="card hidden space-y-2"><div class="flex justify-between items-center"><div class="font-bold text-white">📚 Shelf scan results <span id="shCount" class="text-gray-400"></span></div><button class="text-xs text-red-400" data-a="shClear">Clear</button></div><div id="shelfList" class="space-y-2"></div></div>
  <div id="basketBox" class="card hidden space-y-2">
@@ -94,7 +91,7 @@ body.light .pill{color:#374151}
   <button class="btn w-full bg-sky-500 text-white" data-a="buyAll">✓ I bought these - add them all</button>
  </div>
  <div id="ownBanner" class="hidden rounded-2xl bg-sky-400 text-black font-extrabold text-center py-3 px-3"></div>
- <div id="watchBanner" class="hidden rounded-2xl bg-yellow-300 text-black font-extrabold text-center py-4 px-3 text-lg animate-pulse"></div>
+ 
  <div id="count" class="text-sm text-gray-400"></div>
  <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 </section>
@@ -247,10 +244,6 @@ body.light .pill{color:#374151}
  <div class="flex gap-2"><input id="rp_code" class="inp" placeholder="Barcode / code (optional)" autocomplete="off"><button class="btn bg-sky-500 text-white shrink-0" data-a="scan" data-i="rp_code" aria-label="Scan barcode">📷</button></div>
  <button class="btn bg-sky-500 text-white w-full py-3" data-a="rapidAdd">＋ Add (or press Enter)</button>
  <div><div class="text-xs text-gray-400 mb-1">Added this session <span id="rp_n"></span></div><div id="rp_log" class="space-y-1 text-sm"></div></div></div></div>
-<div id="tripM" class="fixed inset-0 z-40 hidden bg-black/80 p-4 overflow-y-auto"><div class="card max-w-sm mx-auto space-y-3 mt-8">
- <div class="flex justify-between items-center"><div class="font-bold text-white">🧾 Trip summary</div><input id="tripDate" type="date" class="inp !w-auto !py-1.5"></div>
- <div id="tripBody" class="space-y-2 text-sm"></div>
- <div class="flex justify-end gap-2"><button class="btn bg-[#0b0c10]" data-a="tripClose">Close</button><button class="btn bg-sky-500 text-white" data-a="tripShare">Share</button></div></div></div>
 <div id="findM" class="fixed inset-0 z-[60] hidden bg-black/80 p-4 overflow-y-auto"><div class="card max-w-sm mx-auto space-y-3 mt-8">
  <div class="font-bold text-white">Find a game without a barcode</div>
  <input id="fd_q" class="inp" placeholder="Title or product code, e.g. HDR-0159" autocomplete="off">
@@ -344,7 +337,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString();
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('rh_'+k));return v??d}catch{return d}};
 const S={comps:load('comps',SEED),inv:load('inv',[]),rate:load('rate',150),fee:load('fee',15),offer:load('offer',70),
- url:load('url','https://script.google.com/macros/s/AKfycbzprA4ZzrbdSkCr7rjl_OpeRm8gnSL_bY7s9WDCoSFnQHzDzV1SSpsMv0F03kx5CPM4/exec'),loc:load('loc',''),stores:load('stores',[]),pw:load('pw',''),queue:load('queue',[]),autoRate:load('autoRate',true),rateDate:load('rateDate',''),minP:load('minP',500),minPct:load('minPct',30),bigP:load('bigP',3000),watch:load('watch',[]),stock:load('stock',[]),stockF:load('stockF',0.8),sales:load('sales',[]),basket:load('basket',[]),light:load('light',false),fs:load('fs',100),beep:load('beep',true),recent:load('recent',[]),goal:load('goal',0),allTime:load('allTime',null),log:load('log',[]),compact:load('compact',false),offerBasis:load('offerBasis','store'),storePct:load('storePct',100),lastCon:load('lastCon',''),lastFmt:load('lastFmt','CIB'),dataMode:load('dataMode','auto'),lastFull:load('lastFull',0),rapidSrc:load('rapidSrc','Mercari')};
+ url:load('url','https://script.google.com/macros/s/AKfycbzprA4ZzrbdSkCr7rjl_OpeRm8gnSL_bY7s9WDCoSFnQHzDzV1SSpsMv0F03kx5CPM4/exec'),loc:load('loc',''),stores:load('stores',[]),pw:load('pw',''),queue:load('queue',[]),autoRate:load('autoRate',true),rateDate:load('rateDate',''),minP:load('minP',500),minPct:load('minPct',30),bigP:load('bigP',3000),stock:load('stock',[]),stockF:load('stockF',0.8),sales:load('sales',[]),basket:load('basket',[]),light:load('light',false),fs:load('fs',100),beep:load('beep',true),goal:load('goal',0),allTime:load('allTime',null),log:load('log',[]),compact:load('compact',false),offerBasis:load('offerBasis','store'),storePct:load('storePct',100),lastCon:load('lastCon',''),lastFmt:load('lastFmt','CIB'),dataMode:load('dataMode','auto'),lastFull:load('lastFull',0),rapidSrc:load('rapidSrc','Mercari')};
 const save=()=>{try{Object.keys(S).forEach(k=>localStorage.setItem('rh_'+k,JSON.stringify(S[k])))}catch(e){}};
 let cart=[],hits=[],con='All',formMode='comp';
 
@@ -366,10 +359,6 @@ const ebay=c=>'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent([c.titl
 const ageTxt=c=>{if(!c.compUSD)return '';if(!c.compDate)return ' | <span class="text-amber-300">comp date unknown</span>';
  const d=Math.floor((Date.now()-new Date(c.compDate))/864e5);if(isNaN(d))return '';
  return d>90?' | <span class="text-amber-300">comp '+d+' days old</span>':' | comp '+d+'d old'};
-const watchOf=c=>S.watch.find(w=>w.k===wk(c));
-const watchLine=(c,price)=>{const w=isW(c)&&watchOf(c);return w&&w.max?`<div class="text-xs mt-1 ${price<=w.max?'text-emerald-300':'text-red-300'}">★ Watchlist max ${yen(w.max)}: ${price<=w.max?'under':'OVER'}</div>`:''};
-const wk=c=>c.console+'|'+c.format+'|'+(c.code||c.title);
-const isW=c=>S.watch.some(w=>w.k===wk(c));
 const norm=s=>String(s||'').trim().toLowerCase();
 const stSold=r=>/sold/i.test(r.status)||!!r.saleDate;
 const typeNorm=t=>({'super famicom':'sfc','gb':'game boy','gbc':'game boy color'}[norm(t)]||norm(t));
@@ -377,8 +366,6 @@ const stMatch=(r,c)=>typeNorm(r.type)===norm(c.console)&&r.format===c.format&&(r
 const ownN=c=>[...(S.stock.length?[]:S.inv).filter(i=>i.status!=='sold'&&i.console===c.console&&i.format===c.format&&(c.code?i.code===c.code:i.title===c.title)),
  ...S.stock.filter(r=>!stSold(r)&&stMatch(r,c)).map(r=>({rank:(r.rank?r.rank+' ':'')+(r.status||'in stock')}))];
 const ST_STATUS=['Need to test','Need photos','On eBay','Shipped','Need to buy box','Need to buy manual'];
-const paidMax=c=>Math.max(0,...S.inv.filter(i=>i.console===c.console&&i.format===c.format&&(c.code?i.code===c.code:i.title===c.title)).map(i=>+i.paidJPY||0),...S.stock.filter(r=>stMatch(r,c)).map(r=>r.purchase||0));
-function fillWatchMax(){let ch=false;S.watch.forEach(w=>{if(w.max!==undefined)return;const c=S.comps.find(x=>wk(x)===w.k),m=c?paidMax(c):0;if(m>0){w.max=m;ch=true}});if(ch)save()}
 const TYPE_MAP={'SFC':'Super Famicom','Game Boy':'GB','Game Boy Color':'GBC','Dreamcast':'DreamCast'};
 const PHOTO_TYPES=['Figure','Manga','Pokemon Cards','Yugioh','Guide Book','TCG','Toys/Other'];
 const stockType=c=>TYPE_MAP[c]||c;
@@ -494,7 +481,7 @@ const bandBox=(c,price,i,typed)=>{
  if(!c.compUSD)return `<div id="band${i}" class="rounded-xl p-3 bg-white/5"><div class="text-2xl font-extrabold text-gray-300">NO COMP</div><div class="text-xs text-gray-400">Check eBay sold listings and add a comp</div></div>`;
  if(!(price>0))return `<div id="band${i}" class="rounded-xl p-3 bg-white/5"><div class="text-2xl font-extrabold text-gray-300">ENTER PRICE</div><div class="text-sm text-white">Pay up to ${yen(maxPay(c))} for your target profit</div></div>`;
  const p=net(c)-price,roi=p/price*100,buy=p>=S.minP&&(roi>=S.minPct||(S.bigP>0&&p>=S.bigP));
- return `<div id="band${i}" class="rounded-xl p-3 border ${buy?'bg-emerald-500/25 border-emerald-400':'bg-red-500/25 border-red-400'}"><div class="text-4xl font-extrabold ${buy?'text-emerald-300':'text-red-300'}">${buy?'BUY':'SKIP'}</div><div class="text-sm text-white">${p>0?'+':''}${yen(p)} profit (${Math.round(roi)}%) at ${yen(price)}${typed?'':' (lowest seen)'}${buy&&roi<S.minPct?' | big-profit rule':''}</div><div class="text-xs text-gray-300">Pay up to ${yen(maxPay(c))} for your target</div>${watchLine(c,price)}</div>`};
+ return `<div id="band${i}" class="rounded-xl p-3 border ${buy?'bg-emerald-500/25 border-emerald-400':'bg-red-500/25 border-red-400'}"><div class="text-4xl font-extrabold ${buy?'text-emerald-300':'text-red-300'}">${buy?'BUY':'SKIP'}</div><div class="text-sm text-white">${p>0?'+':''}${yen(p)} profit (${Math.round(roi)}%) at ${yen(price)}${typed?'':' (lowest seen)'}${buy&&roi<S.minPct?' | big-profit rule':''}</div><div class="text-xs text-gray-300">Pay up to ${yen(maxPay(c))} for your target</div></div>`};
 let here={name:'',t:0};
 function warmLoc(){locate().then(n=>{if(n)here={name:n,t:Date.now()}}).catch(()=>{})}
 
@@ -545,7 +532,7 @@ function sync(fresh){
   if(Array.isArray(d.sales)){S.sales=d.sales;salesMsg=''}else if(d.sales&&d.sales.error)salesMsg=d.sales.error;
   const kept=!d.inv||(d.inv.length===0&&S.inv.length>0);
   if(!kept)S.inv=d.inv.map(c=>({...c,paidJPY:+c.paidJPY,compUSD:+c.compUSD}));
-  lastSyncT=Date.now();S.lastFull=lastSyncT;showAgo();fillWatchMax();save();renderAll();setSync(kept&&S.inv.length?'Sheet has no inventory - kept phone copy':'Synced');
+  lastSyncT=Date.now();S.lastFull=lastSyncT;showAgo();save();renderAll();setSync(kept&&S.inv.length?'Sheet has no inventory - kept phone copy':'Synced');
  }).catch(()=>setSync('Offline - using saved data'));
 }
 
@@ -555,17 +542,13 @@ function pills(){
 }
 function search1(){
  const q=$('q1').value.trim().toLowerCase();
- if(!q){hits=[];$('count').textContent='';$('watchBanner').classList.add('hidden');$('ownBanner').classList.add('hidden');
+ if(!q){hits=[];$('count').textContent='';$('ownBanner').classList.add('hidden');
   $('grid').innerHTML='<div class="sm:col-span-2 lg:col-span-3 text-center text-sm text-gray-500 py-10">Scan a barcode or type a title or code to look up an item.</div>';return}
  const all=S.comps.map((c,i)=>i).filter(i=>{const c=S.comps[i];return(con==='All'||c.console===con)&&(!q||compHit(c,q))});
  let fz=false;
  if(!all.length&&q&&!/\s/.test(q)&&codeKey(q).length>=5){const k=codeKey(q);S.comps.forEach((c,i)=>{if((con==='All'||c.console===con)&&c.code&&dl1(codeKey(c.code),k))all.push(i)});fz=all.length>0}
  all.sort(byTitle);
  hits=all.slice(0,60);
- const w=hits.filter(i=>isW(S.comps[i]));
- $('watchBanner').classList.toggle('hidden',!w.length);
- $('watchBanner').textContent='★ ON YOUR WATCHLIST: '+w.map(i=>{const c=S.comps[i],x=watchOf(c);return c.title+(x&&x.max?' - BUY under '+yen(x.max):'')}).join(' | ');
- if(w.length&&window._sc&&navigator.vibrate)navigator.vibrate([200,100,200]);
  window._sc=0;
  const ow=hits.filter(i=>ownN(S.comps[i]).length);
  $('ownBanner').classList.toggle('hidden',!ow.length||hits.length>3);
@@ -573,15 +556,16 @@ function search1(){
  $('count').textContent=all.length+' in comps database'+(fz?' (close matches - check the code you typed)':'')+(all.length>60?' (showing first 60, search or pick a console to narrow)':'');
  $('grid').innerHTML=hits.length?hits.map(i=>{
   const c=S.comps[i],p=net(c)-lowP(c);
-  return `<div class="card space-y-3 flex flex-col justify-between ${isW(c)?'ring-2 ring-yellow-300':''}">
+  return `<div class="card space-y-3 flex flex-col justify-between">
    <div><div class="flex justify-between gap-2 text-xs"><span class="font-mono text-sky-300">${esc(c.code)}</span>
     <span><span class="text-gray-400 mr-1">${esc(c.format)}</span><span class="rk rk-${esc(c.rank)}">${esc(c.rank)}</span></span></div>
-    <div class="flex justify-between gap-2 mt-2"><div class="font-bold text-white text-lg leading-snug flex-1">${esc(c.title)}</div><button data-a="watch" data-i="${i}" class="text-2xl leading-none ${isW(c)?'text-yellow-300':'text-gray-600'}" aria-label="Watchlist">★</button></div>
+    <div class="flex justify-between gap-2 mt-2"><div class="font-bold text-white text-lg leading-snug flex-1">${esc(c.title)}</div></div>
    ${ownN(c).length?`<div class="text-sm font-bold text-sky-300">📦 You have ${ownN(c).length} in stock (${ownN(c).map(i=>esc(i.rank)).join(', ')})</div>`:''}
-   ${isW(c)&&watchOf(c).max?`<div class="text-sm font-bold text-yellow-300">★ BUY under ${yen(watchOf(c).max)}</div>`:''}<div class="text-xs text-gray-400">${esc(c.console)}</div>
+   <div class="text-xs text-gray-400">${esc(c.console)}</div>
     <div class="mt-1 text-base text-gray-300">Lowest seen <span class="px-1.5 py-0.5 rounded bg-white/10 text-xs font-bold text-white">${esc(c.format||'')}</span> <b class="text-white">${lowP(c)?yen(lowP(c)):'not set'}</b>${lowP(c)&&c.location?` <span class="text-xs text-gray-500">(${esc(c.location)})</span>`:''}</div>${sibLine(c)}</div>
    ${bandBox(c,lowP(c),i,false)}${listLine(c,i)}
    <div class="flex gap-2"><input id="px${i}" data-px="${i}" type="number" inputmode="numeric" placeholder="Shelf price ¥" class="inp"><button class="btn bg-[#0b0c10] border border-white/10 shrink-0" data-a="padOpen" data-i="px${i}" aria-label="Number pad">🔢</button><select id="rk${i}" class="inp !w-16 px-1">${['S','A','B','C','D'].map(r=>`<option ${r===(c.rank||'B')?'selected':''}>${r}</option>`).join('')}</select><button class="btn bg-sky-500 text-white shrink-0" data-a="quick" data-i="${i}">⚡ Quick add</button></div>
+   <button class="btn w-full bg-[#0b0c10] border border-white/10 text-sky-300" data-a="lowNow" data-i="${i}">📍 Save shelf price as new lowest</button>
    <button class="btn w-full bg-[#0b0c10] border border-white/10 text-white" data-a="bask" data-i="${i}">＋ Add to basket</button>
    <details><summary class="text-sm text-sky-300 cursor-pointer py-1">More ▾</summary><div class="space-y-2 pt-2">
    ${buyLine(c,i)}
@@ -766,7 +750,7 @@ function closeScan(){
  if(scanner){const s=scanner;scanner=null;s.stop().then(()=>s.clear()).catch(()=>{})}
 }
 A.scan=t=>openScan(v=>{
- if(t==='q1'){$('q1').value=v;con='All';pills();window._sc=1;search1();addRecent(v);if(hits.length===1){const e=$('px'+hits[0]);if(e)e.focus()}}
+ if(t==='q1'){$('q1').value=v;con='All';pills();window._sc=1;search1();if(hits.length===1){const e=$('px'+hits[0]);if(e)e.focus()}}
  else if(t==='q2'){$('q2').value=v;search2()}
  else if(t==='stQ'){$('stQ').value=v;stFilter='All';renderStock();if(stShown.length===1){stOpen=stShown[0].row;renderStock();$('stList').scrollIntoView({behavior:'smooth'})}}
  else if(t==='rp_code'){$('rp_code').value=v;rapidCodeFill(true)}
@@ -809,18 +793,9 @@ function rememberStore(name){
 A.gps=id=>autoLoc(id,true);
 A.multi=()=>openScan(v=>{
  const c=S.comps.find(x=>x.code===v||codeKey(x.code)===codeKey(v));
- if(c){cart.push({...c,offer:defOffer(c)});renderCart();$('scanInfo').textContent=(ownN(c).length?'📦 YOU HAVE '+ownN(c).length+' ALREADY. ':'')+(isW(c)?'★ WATCHLIST'+(watchOf(c).max?' (under '+yen(watchOf(c).max)+')':'')+': ':'')+'Added: '+c.title+' ('+cart.length+' on list)'}
+ if(c){cart.push({...c,offer:defOffer(c)});renderCart();$('scanInfo').textContent=(ownN(c).length?'📦 YOU HAVE '+ownN(c).length+' ALREADY. ':'')+'Added: '+c.title+' ('+cart.length+' on list)'}
  else{cart.push({code:v,title:'Not in database ('+v+')',console:'?',format:'?',compUSD:0,offer:0,manual:true,unknown:true});renderCart();$('scanInfo').textContent='Not in database: '+v+' - added as a line you can price by hand'}
 },true);
-function renderWatch(){
- $('wCount').textContent='('+S.watch.length+')';
- $('wList').innerHTML=S.watch.length?S.watch.map((w,i)=>`<div class="flex justify-between items-center gap-3 text-sm"><button class="text-white text-left truncate" data-a="wfind" data-i="${i}">${esc(w.title)} <span class="text-gray-500">${esc(w.console)}</span></button><input type="number" inputmode="numeric" data-wmax="${i}" value="${w.max||''}" placeholder="max ¥" class="inp !w-24 !py-1.5 text-sm"><button class="text-red-400 text-xs" data-a="unwatch" data-i="${i}">Remove</button></div>`).join(''):'<div class="text-xs text-gray-500">Tap the ★ on any result to hunt for it.</div>';
-}
-A.watch=i=>{const c=S.comps[i],k=wk(c),x=S.watch.findIndex(w=>w.k===k);
- if(x>-1)S.watch.splice(x,1);else S.watch.push({k,title:c.title,console:c.console,format:c.format,code:c.code,max:paidMax(c)||undefined});
- save();renderWatch();search1()};
-A.unwatch=i=>{S.watch.splice(i,1);save();renderWatch();search1()};
-A.wfind=i=>{const w=S.watch[i];$('q1').value=w.code||w.title;con='All';pills();search1()};
 A.quick=i=>{
  const c=S.comps[i],el=$('px'+i),v=+el.value;
  if(!(v>0)){toast('Type the shelf price first',false);el.focus();return}
@@ -837,7 +812,6 @@ document.addEventListener('input',e=>{const k=e.target.dataset.px;if(k===undefin
 A.fe=()=>{const t=$('f_title').value.trim();if(!t)return toast('Enter a title first',false);window.open(ebay({title:t,format:$('f_fmt').value}),'_blank')};
 A.fe2=()=>window.open(ebay(S.comps[lowIdx]),'_blank');
 A.stf=c=>{stFilter=c;renderStock()};
-document.addEventListener('change',e=>{const k=e.target.dataset.wmax;if(k===undefined)return;S.watch[k].max=Math.max(0,+e.target.value||0);save();search1()});
 A.setLow=i=>{const c=S.comps[i],b=buyStats(c);if(!b)return;
  c.lowestJPY=b.min;if(b.minLoc)c.location=b.minLoc;
  post('updateLow',{code:c.code,title:c.title,console:c.console,format:c.format,lowestJPY:b.min,location:b.minLoc||''});
@@ -859,10 +833,6 @@ A.stSave=row=>{
  Object.assign(r,nf);stOpen=0;save();renderStock();search1();toast('Updated '+nf.name+' (sent to the STOCK sheet)');
 };
 function applyLook(){document.body.classList.toggle('light',!!S.light);document.documentElement.style.fontSize=(S.fs||100)+'%'}
-function addRecent(v){const label=hits.length?S.comps[hits[0]].title:v;S.recent=[{q:v,label},...S.recent.filter(x=>x.q!==v)].slice(0,20);save();renderRecent()}
-function renderRecent(){$('recCount').textContent='('+S.recent.length+')';
- $('recList').innerHTML=S.recent.length?S.recent.map((x,i)=>`<button class="block w-full text-left text-sm text-gray-200 py-1" data-a="recent" data-i="${i}">${esc(x.label)} <span class="text-gray-500 text-xs">${esc(x.q)}</span></button>`).join(''):'<div class="text-xs text-gray-500">Nothing scanned yet.</div>'}
-A.recent=i=>{const x=S.recent[i];if(!x)return;$('q1').value=x.q;con='All';pills();search1();window.scrollTo(0,0)};
 A.copyTitle=()=>navigator.clipboard.writeText($('lh_title').value).then(()=>toast('Title copied'),()=>toast('Could not copy',false));
 
 let soldRow=0;
@@ -1206,34 +1176,7 @@ A.dupName=gi=>{const rows=dupS[gi];if(!rows)return;const cn=canonName(rows);let 
   if(Object.keys(f).length){post('updateStock',{row:r.row,name:r.name,fields:f});Object.assign(r,f);n++}});
  save();renderDup();renderStock();toast('Updated '+n+' STOCK row'+(n>1?'s':''))};
 
-// ---- trip summary ----
-function tripData(date){
- const items=S.inv.filter(i=>String(i.date)===date),by={};let spent=0,prof=0,unpriced=0;
- items.forEach(i=>{const k=i.location||'Unknown',o=by[k]=by[k]||{n:0,spent:0,profit:0};const p=i.compUSD>0?net(i)-i.paidJPY:null;
-  o.n++;o.spent+=i.paidJPY;spent+=i.paidJPY;if(p===null)unpriced++;else{o.profit+=p;prof+=p}});
- return {items,spent,prof,unpriced,stores:Object.entries(by).sort((a,b)=>b[1].profit-a[1].profit),
-  best:items.filter(i=>i.compUSD>0).map(i=>({i,p:net(i)-i.paidJPY})).sort((a,b)=>b.p-a.p).slice(0,3)};
-}
-function tripText(date){const d=tripData(date);
- return 'Rocket Hub trip '+date+'\n'+d.items.length+(d.items.length===1?' item':' items')+' | spent '+yen(d.spent)+' | expected profit '+yen(d.prof)+(d.unpriced?' ('+d.unpriced+' without a comp)':'')
-  +'\n\nBy store:\n'+d.stores.map(([k,o])=>k+': '+o.n+(o.n===1?' item, ':' items, ')+yen(o.spent)+', profit '+yen(o.profit)).join('\n')
-  +(d.best.length?'\n\nBest finds:\n'+d.best.map(x=>x.i.title+' ('+x.i.console+') +'+yen(x.p)).join('\n'):'');}
-function renderTrip(){
- const date=$('tripDate').value||today(),d=tripData(date);
- if(!d.items.length){$('tripBody').innerHTML='<div class="text-gray-400 text-center py-6">Nothing bought on '+esc(date)+'.</div>';return}
- const big=(l,v,c)=>`<div><div class="text-xs text-gray-400">${l}</div><b class="text-lg ${c}">${v}</b></div>`;
- $('tripBody').innerHTML=`<div class="grid grid-cols-3 gap-2">${big('Items',d.items.length,'text-white')}${big('Spent',yen(d.spent),'text-white')}${big('Expected profit',yen(d.prof),d.prof>=0?'text-emerald-300':'text-red-400')}</div>`
-  +(d.unpriced?`<div class="text-xs text-amber-300">${d.unpriced} item${d.unpriced>1?'s':''} without a comp are not counted in the profit.</div>`:'')
-  +'<div class="text-xs text-gray-400 pt-1">By store (best profit first)</div>'
-  +d.stores.map(([k,o])=>`<div class="flex justify-between gap-2"><span class="truncate">${esc(k)} <span class="text-gray-500 text-xs">${o.n} item${o.n===1?'':'s'}, ${yen(o.spent)}</span></span><b class="${o.profit>=0?'text-emerald-300':'text-red-400'} shrink-0">${yen(o.profit)}</b></div>`).join('')
-  +(d.best.length?'<div class="text-xs text-gray-400 pt-1">Best finds</div>'+d.best.map(x=>`<div class="flex justify-between gap-2"><span class="truncate">${esc(x.i.title)}</span><b class="text-emerald-300 shrink-0">+${yen(x.p)}</b></div>`).join(''):'');
-}
-A.trip=()=>{$('tripDate').value=today();$('tripM').classList.remove('hidden');renderTrip()};
-A.tripClose=()=>$('tripM').classList.add('hidden');
-A.tripShare=()=>{const t=tripText($('tripDate').value||today());
- if(navigator.share)navigator.share({title:'Rocket Hub trip',text:t}).catch(()=>{});
- else navigator.clipboard.writeText(t).then(()=>toast('Summary copied'),()=>toast('Could not copy',false))};
-$('tripDate').addEventListener('change',renderTrip);
+
 
 // ---- no-barcode helpers: defaults, find by title/code, AI cover reader ----
 function fillShDefaults(){
@@ -1392,6 +1335,15 @@ function jpyHandler(e){
 }
 document.addEventListener('input',jpyHandler);
 
+A.lowNow=i=>{const c=S.comps[i],el=$('px'+i),v=+(el&&el.value)||0;
+ if(!(v>0)){toast('Type the shelf price first',false);if(el)el.focus();return}
+ const cur=lowP(c);
+ if(cur&&v>=cur&&!confirm('The current lowest is '+yen(cur)+'. '+yen(v)+' is not lower. Save it anyway?'))return;
+ const loc=(Date.now()-here.t<6e5&&here.name)||S.loc||'';
+ c.lowestJPY=v;if(loc)c.location=loc;
+ post('updateLow',{code:c.code,title:c.title,console:c.console,format:c.format,lowestJPY:v,location:loc});
+ save();search1();toast('New lowest price saved: '+yen(v)+(loc?' at '+loc:''))};
+
 let lastSyncT=0,lastStage=null;
 function showAgo(){const el=$('syncAgo');if(!lastSyncT){el.textContent='';return}
  const m=Math.floor((Date.now()-lastSyncT)/60000);el.textContent=m<1?'updated just now':m<60?'updated '+m+' min ago':'updated '+Math.floor(m/60)+' h ago'}
@@ -1470,7 +1422,7 @@ function renderDiag(){
  const row=(k,v)=>`<div class="flex justify-between gap-3"><span>${k}</span><b class="text-gray-200 text-right">${v}</b></div>`;
  let kb='?';try{let n=0;for(const k in localStorage)if(k.startsWith('rh_'))n+=localStorage[k].length;kb=Math.round(n/1024)+' KB'}catch(e){}
  $('diag').innerHTML=row('Comps loaded',S.comps.length)+row('STOCK rows',S.stock.length)+row('Sales history',S.sales.length)+row('Backup inventory items',S.inv.length)
-  +row('Unsent changes',S.queue.length)+row('Watchlist',S.watch.length)+row('Basket',S.basket.length)+row('Remembered stores',S.stores.length)
+  +row('Unsent changes',S.queue.length)+row('Basket',S.basket.length)+row('Remembered stores',S.stores.length)
   +row('Last sync',lastSyncT?new Date(lastSyncT).toLocaleTimeString():'not yet')+row('Phone storage used',kb)
   +(stMsg?row('STOCK message',esc(stMsg)):'')+(salesMsg?row('Sales message',esc(salesMsg)):'')+row('Last server warning',esc(lastWarn||'none'))
   +row('Data saver',saver()?'on':'off')+row('Data this session (approx.)','down '+Math.round(dataUsed.down/1024)+' KB, up '+Math.round(dataUsed.up/1024)+' KB')+'<div class="text-gray-500">Counts the sheet refresh and uploads only, not the app files.</div>';
@@ -1531,14 +1483,13 @@ $('fSt').addEventListener('change',renderInv);$('mSel').addEventListener('change
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeScan();$('lowM').classList.add('hidden');$('formM').classList.add('hidden');$('setM').classList.add('hidden')}});
 
 function labels(){$('rateLbl').textContent='¥'+S.rate+' / $1'+(S.autoRate?' (auto)':'');$('offLbl').textContent=S.offerBasis==='store'?'('+S.storePct+'% of the cheapest store price you have seen)':'('+S.offer+'% of net after '+S.fee+'% fee)'}
-function renderAll(){pills();search1();search2();renderCart();renderInv();renderWatch();renderStock();renderBasket();renderRecent();renderShelf()}
+function renderAll(){pills();search1();search2();renderCart();renderInv();renderStock();renderBasket();renderShelf()}
 
 CON.forEach(c=>{['f_con','fCon'].forEach(id=>{const o=document.createElement('option');o.value=o.textContent=c;$(id).appendChild(o)})});
 $('mSel').value=today().slice(0,7);$('pmSel').value=today().slice(0,7);$('pmSel').addEventListener('change',renderProfit);
 S.stores=S.stores.filter(x=>!/mercari|yahoo|online|trade-in|customer|unknown/i.test(x.name)&&!S.stores.some(o=>o!==x&&o.name!==x.name&&dist(o,x)<30));save();
 fillStoreSelects();
 applyLook();
-fillWatchMax();
 labels();renderAll();sync();
 window.addEventListener('online',()=>{sync();updateRate()});
 if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',connInfo);
