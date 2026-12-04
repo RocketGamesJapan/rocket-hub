@@ -84,11 +84,14 @@ body.light .pill{color:#374151}
   <div id="pills" class="flex gap-2 overflow-x-auto pb-1"></div>
  </div>
  <div id="shelfBox" class="card hidden space-y-2"><div class="flex justify-between items-center"><div class="font-bold text-white">📚 Shelf scan results <span id="shCount" class="text-gray-400"></span></div><button class="text-xs text-red-400" data-a="shClear">Clear</button></div><div id="shelfList" class="space-y-2"></div></div>
- <div id="basketBox" class="card hidden space-y-2">
-  <div class="flex justify-between items-center"><div class="font-bold text-white">🛒 Basket <span id="bCount" class="text-gray-400"></span></div><button class="text-xs text-red-400" data-a="bClear">Empty basket</button></div>
-  <div id="bList" class="space-y-2"></div>
-  <div id="bTotals" class="text-sm"></div>
-  <button class="btn w-full bg-sky-500 text-white" data-a="buyAll">✓ I bought these - add them all</button>
+ <div id="basketBox" class="fixed inset-x-0 bottom-0 z-30 hidden">
+  <div id="bPanel" class="hidden bg-[#12131C] border-t border-white/10 p-3 space-y-2 max-h-[65vh] overflow-y-auto">
+   <div class="flex justify-between items-center"><div class="font-bold text-white">🛒 Basket <span id="bCount" class="text-gray-400"></span></div><button class="text-xs text-red-400" data-a="bClear">Empty basket</button></div>
+   <div id="bList" class="space-y-2"></div>
+   <div id="bTotals" class="text-sm"></div>
+   <button class="btn w-full bg-sky-500 text-white" data-a="buyAll">✓ I bought these - add them all</button>
+  </div>
+  <button id="bBar" class="w-full bg-[#12131C] border-t border-sky-500/50 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2 text-left" data-a="bToggle"><span id="bBarTxt" class="text-white text-sm"></span><span id="bBarGo" class="text-sky-300 text-sm shrink-0">Review ▲</span></button>
  </div>
  <div id="ownBanner" class="hidden rounded-2xl bg-sky-400 text-black font-extrabold text-center py-3 px-3"></div>
  
@@ -186,7 +189,7 @@ body.light .pill{color:#374151}
   <div class="font-bold text-white">Update prices</div>
   <div id="lowItem" class="text-sm text-gray-400"></div>
   <div><label class="lbl">New lowest price (JPY)</label><input id="low_price" type="number" min="0" class="inp"></div>
-  <div><label class="lbl">eBay comp (USD) - change only if you rechecked it</label><div class="flex gap-2"><input id="low_comp" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$" class="inp"><input id="low_comp_jpy" data-jpy-for="low_comp" type="number" min="0" inputmode="numeric" placeholder="or ¥" class="inp"></div><button class="text-sm text-sky-300 mt-1" data-a="fe2">Check eBay sold listings ↗</button></div>
+  <div><label class="lbl">eBay comp (USD) - change only if you rechecked it</label><div class="flex gap-2"><input id="low_comp_jpy" data-jpy-for="low_comp" type="number" min="0" inputmode="numeric" placeholder="¥" class="inp"><input id="low_comp" type="number" min="0" step="0.01" inputmode="decimal" placeholder="or $" class="inp"></div><button class="text-sm text-sky-300 mt-1" data-a="fe2">Check eBay sold listings ↗</button></div>
   <div><label class="lbl">Seen at</label><div class="flex gap-2"><input id="low_loc" list="stores" class="inp" placeholder="e.g. Book Off Nogata"><select class="inp !w-24 shrink-0" data-store="low_loc"><option value="">Stores</option></select><button class="btn bg-sky-500 text-white" data-a="gps" data-i="low_loc" aria-label="Find my location">📍</button></div></div>
   <div class="flex justify-end gap-2">
    <button class="btn bg-[#0b0c10]" data-a="closeLow">Cancel</button>
@@ -213,8 +216,8 @@ body.light .pill{color:#374151}
    <div class="col-span-2"><label class="lbl">Format</label><select id="f_fmt" class="inp"><option>CIB</option><option>Loose</option></select></div>
   </div>
   <div class="grid grid-cols-2 gap-3">
-   <div><label class="lbl">Comp (USD)</label><input id="f_comp" type="number" min="0" step="0.01" inputmode="decimal" class="inp"></div>
-   <div><label class="lbl">or Comp (¥)</label><input id="f_comp_jpy" data-jpy-for="f_comp" type="number" min="0" inputmode="numeric" class="inp"></div>
+   <div><label class="lbl">Comp (¥)</label><input id="f_comp_jpy" data-jpy-for="f_comp" type="number" min="0" inputmode="numeric" class="inp"></div>
+   <div><label class="lbl">or Comp (USD)</label><input id="f_comp" type="number" min="0" step="0.01" inputmode="decimal" class="inp"></div>
   </div>
   <div class="grid grid-cols-2 gap-3">
    <div><label class="lbl">Rank</label><select id="f_rank" class="inp"><option>S</option><option>A</option><option selected>B</option><option>C</option><option>D</option></select></div>
@@ -259,7 +262,7 @@ body.light .pill{color:#374151}
  <div><label class="lbl">Game title</label><input id="unk_title" class="inp" autocomplete="off"></div>
  <div id="unkSug" class="hidden rounded-xl border border-white/10 divide-y divide-white/10 overflow-hidden"></div>
  <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Console</label><select id="unk_con" class="inp"></select></div><div><label class="lbl">Condition</label><select id="unk_fmt" class="inp"><option>CIB</option><option>Loose</option></select></div></div>
- <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Shelf price (¥)</label><input id="unk_price" type="number" inputmode="numeric" class="inp"></div><div class="space-y-1"><label class="lbl">Comp, optional</label><input id="unk_comp" type="number" step="0.01" inputmode="decimal" placeholder="$" class="inp"><input id="unk_comp_jpy" data-jpy-for="unk_comp" type="number" min="0" inputmode="numeric" placeholder="or ¥" class="inp"></div></div>
+ <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Shelf price (¥)</label><input id="unk_price" type="number" inputmode="numeric" class="inp"></div><div class="space-y-1"><label class="lbl">Comp, optional</label><input id="unk_comp_jpy" data-jpy-for="unk_comp" type="number" min="0" inputmode="numeric" placeholder="¥" class="inp"><input id="unk_comp" type="number" step="0.01" inputmode="decimal" placeholder="or $" class="inp"></div></div>
  <label class="flex items-center gap-2 text-sm text-gray-300"><input id="unk_save" type="checkbox" checked> Also save to my comps database</label>
  <div class="flex justify-end gap-2"><button class="btn bg-[#0b0c10]" data-a="unkSkip">Skip</button><button class="btn bg-sky-500 text-white" data-a="unkSave">Add to review list</button></div></div></div>
 <div id="padM" class="fixed inset-0 z-50 hidden bg-black/80 p-4"><div class="card max-w-xs mx-auto mt-16 space-y-3">
@@ -564,7 +567,7 @@ function search1(){
    <div class="text-xs text-gray-400">${esc(c.console)}</div>
     <div class="mt-1 text-base text-gray-300">Lowest seen <span class="px-1.5 py-0.5 rounded bg-white/10 text-xs font-bold text-white">${esc(c.format||'')}</span> <b class="text-white">${lowP(c)?yen(lowP(c)):'not set'}</b>${lowP(c)&&c.location?` <span class="text-xs text-gray-500">(${esc(c.location)})</span>`:''}</div>${sibLine(c)}</div>
    ${bandBox(c,lowP(c),i,false)}${listLine(c,i)}
-   <div class="flex gap-2"><input id="px${i}" data-px="${i}" type="number" inputmode="numeric" placeholder="Shelf price ¥" class="inp"><button class="btn bg-[#0b0c10] border border-white/10 shrink-0" data-a="padOpen" data-i="px${i}" aria-label="Number pad">🔢</button><select id="rk${i}" class="inp !w-16 px-1">${['S','A','B','C','D'].map(r=>`<option ${r===(c.rank||'B')?'selected':''}>${r}</option>`).join('')}</select><button class="btn bg-sky-500 text-white shrink-0" data-a="quick" data-i="${i}">⚡ Quick add</button></div>
+   <div class="flex gap-2"><input id="px${i}" data-px="${i}" type="number" inputmode="numeric" placeholder="Shelf price ¥" class="inp"><select id="rk${i}" class="inp !w-16 px-1">${['S','A','B','C','D'].map(r=>`<option ${r===(c.rank||'B')?'selected':''}>${r}</option>`).join('')}</select><button class="btn bg-sky-500 text-white shrink-0" data-a="quick" data-i="${i}">⚡ Quick add</button></div>
    <button class="btn w-full bg-[#0b0c10] border border-white/10 text-sky-300" data-a="lowNow" data-i="${i}">📍 Save shelf price as new lowest</button>
    <button class="btn w-full bg-[#0b0c10] border border-white/10 text-white" data-a="bask" data-i="${i}">＋ Add to basket</button>
    <details><summary class="text-sm text-sky-300 cursor-pointer py-1">More ▾</summary><div class="space-y-2 pt-2">
@@ -960,7 +963,7 @@ function renderRefresh(){
  const need=c=>!c.compUSD||!c.compDate||daysSince(c.compDate)>180;
  const l=S.comps.map((c,i)=>({c,i,n:cnt[norm(c.title)+'|'+c.format+'|'+norm(c.console)]||0})).filter(x=>x.n>0&&need(x.c)).sort((a,b)=>b.n-a.n).slice(0,25);
  $('rfCount').textContent='('+l.length+(l.length===25?'+':'')+')';
- $('rfBody').innerHTML=l.length?l.map(({c,i,n})=>`<div class="bg-[#0b0c10] rounded-xl p-2 space-y-1"><div class="text-white">${esc(c.title)}</div><div class="text-xs text-gray-400">${esc(c.console)} | ${esc(c.format)} | in your history ${n}x | ${c.compUSD?'comp $'+c.compUSD+(c.compDate?' ('+daysSince(c.compDate)+' days old)':' (no date)'):'no comp'}</div><div class="flex items-center gap-2"><input id="rf${i}" type="number" step="0.01" inputmode="decimal" placeholder="new comp $" class="inp !py-1.5 !w-24"><input id="rfy${i}" data-jpy-for="rf${i}" type="number" inputmode="numeric" placeholder="or ¥" class="inp !py-1.5 !w-24"><button class="btn bg-sky-500 text-white !py-1.5" data-a="rfSave" data-i="${i}">Save</button><a class="text-xs text-sky-300 underline" target="_blank" rel="noopener" href="${ebay(c)}">eBay sold</a></div></div>`).join(''):'<div class="text-xs text-gray-500">Every comp you actually buy or sell is up to date.</div>';
+ $('rfBody').innerHTML=l.length?l.map(({c,i,n})=>`<div class="bg-[#0b0c10] rounded-xl p-2 space-y-1"><div class="text-white">${esc(c.title)}</div><div class="text-xs text-gray-400">${esc(c.console)} | ${esc(c.format)} | in your history ${n}x | ${c.compUSD?'comp $'+c.compUSD+(c.compDate?' ('+daysSince(c.compDate)+' days old)':' (no date)'):'no comp'}</div><div class="flex items-center gap-2"><input id="rfy${i}" data-jpy-for="rf${i}" type="number" inputmode="numeric" placeholder="new comp ¥" class="inp !py-1.5 !w-24"><input id="rf${i}" type="number" step="0.01" inputmode="decimal" placeholder="or $" class="inp !py-1.5 !w-24"><button class="btn bg-sky-500 text-white !py-1.5" data-a="rfSave" data-i="${i}">Save</button><a class="text-xs text-sky-300 underline" target="_blank" rel="noopener" href="${ebay(c)}">eBay sold</a></div></div>`).join(''):'<div class="text-xs text-gray-500">Every comp you actually buy or sell is up to date.</div>';
 }
 A.rfSave=i=>{const c=S.comps[i],v=+$('rf'+i).value;if(!(v>0))return toast('Type the new comp',false);
  c.compUSD=v;c.compDate=today();
@@ -1363,21 +1366,29 @@ A.useList=row=>{const r=S.stock.find(x=>x.row===+row),g=r&&stSug(r);if(!g)return
  r.raw=g.list;post('updateStock',{row:r.row,name:r.name,fields:{raw:g.list}});save();renderStock();toast('List price set to '+yen(g.list))};
 
 function renderBasket(){
- const b=S.basket;$('basketBox').classList.toggle('hidden',!b.length);if(!b.length)return;
+ const b=S.basket;$('basketBox').classList.toggle('hidden',!b.length);
+ $('fab').classList.toggle('bottom-5',!b.length);$('fab').classList.toggle('bottom-20',!!b.length);
+ document.body.style.paddingBottom=b.length?'13rem':'';$('toast').style.bottom=b.length?'9.5rem':'';
+ if(!b.length){$('bPanel').classList.add('hidden');return}
  $('bCount').textContent='('+b.length+')';
  $('bList').innerHTML=b.map((x,k)=>{const p=x.compUSD?net(x)-x.price:null;
   return `<div class="flex items-center gap-2 bg-[#0b0c10] rounded-xl p-2"><div class="min-w-0 flex-1"><div class="text-white text-sm truncate">${esc(x.title)}</div><div class="text-xs text-gray-500">${esc(x.console)} | ${esc(x.format)} | ${esc(x.rank)} | ${p===null?'no comp':'profit <span class="'+(p>=0?'text-emerald-300':'text-red-400')+'">'+yen(p)+'</span>'}</div></div><input type="number" inputmode="numeric" value="${x.price}" data-bpx="${k}" class="inp !w-24 !py-1.5"><button class="text-red-400 text-xl px-1" data-a="bRm" data-i="${k}" aria-label="Remove">✕</button></div>`}).join('');
  const tot=b.reduce((t,x)=>t+x.price,0),pr=b.filter(x=>x.compUSD).reduce((t,x)=>t+net(x)-x.price,0),nc=b.filter(x=>!x.compUSD).length;
  $('bTotals').innerHTML='Total <b class="text-white">'+yen(tot)+'</b> | expected profit <b class="'+(pr>=0?'text-emerald-300':'text-red-400')+'">'+yen(pr)+'</b>'+(nc?' <span class="text-gray-500">('+nc+' without a comp)</span>':'');
+
+ $('bBarTxt').innerHTML='🛒 '+b.length+' item'+(b.length>1?'s':'')+' · '+yen(tot)+' · profit <b class="'+(pr>=0?'text-emerald-300':'text-red-400')+'">'+yen(pr)+'</b>';
+ $('bBarGo').textContent=$('bPanel').classList.contains('hidden')?'Review ▲':'Close ▼';
 }
 document.addEventListener('change',e=>{const k=e.target.dataset.bpx;if(k===undefined)return;S.basket[k].price=Math.max(0,+e.target.value||0);save();renderBasket()});
 A.bask=i=>{const c=S.comps[i],el=$('px'+i),v=+(el&&el.value)||lowP(c);
  if(!(v>0)){toast('Type the shelf price first',false);if(el)el.focus();return}
  addBasket(c,v,$('rk'+i).value)};
+A.bToggle=()=>{$('bPanel').classList.toggle('hidden');renderBasket()};
 A.bRm=k=>{S.basket.splice(k,1);save();renderBasket()};
 A.bClear=()=>{if(confirm('Empty the basket?')){S.basket=[];save();renderBasket()}};
 A.buyAll=()=>{
  if(!S.basket.length)return toast('Basket is empty',false);
+ if(!confirm('Add these '+S.basket.length+' item'+(S.basket.length>1?'s':'')+' (total '+yen(S.basket.reduce((t,x)=>t+x.price,0))+') to your STOCK sheet as bought?'))return;
  const name=(Date.now()-here.t<6e5&&here.name)||S.loc||'Unknown';
  const items=S.basket.map((b,k)=>({id:'INV-'+Date.now()+'-'+k,code:b.code,title:b.title,console:b.console,paidJPY:b.price,format:b.format,rank:b.rank,compUSD:b.compUSD,location:name,date:today(),status:'',soldUSD:'',soldDate:''}));
  S.inv.unshift(...items);post('addInv',{items});toStock(items);items.forEach(i=>{compFromBuy(i);fillMissing(i)});
