@@ -340,7 +340,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString();
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('rh_'+k));return v??d}catch{return d}};
 const S={comps:load('comps',SEED),inv:load('inv',[]),rate:load('rate',150),fee:load('fee',15),offer:load('offer',70),
- url:load('url','https://script.google.com/macros/s/AKfycbzprA4ZzrbdSkCr7rjl_OpeRm8gnSL_bY7s9WDCoSFnQHzDzV1SSpsMv0F03kx5CPM4/exec'),loc:load('loc',''),stores:load('stores',[]),pw:load('pw',''),queue:load('queue',[]),autoRate:load('autoRate',true),rateDate:load('rateDate',''),minP:load('minP',500),minPct:load('minPct',30),bigP:load('bigP',3000),stock:load('stock',[]),stockF:load('stockF',0.8),sales:load('sales',[]),basket:load('basket',[]),light:load('light',false),fs:load('fs',100),beep:load('beep',true),goal:load('goal',0),allTime:load('allTime',null),log:load('log',[]),compact:load('compact',false),offerBasis:load('offerBasis','store'),storePct:load('storePct',100),lastCon:load('lastCon',''),lastFmt:load('lastFmt','CIB'),dataMode:load('dataMode','auto'),lastFull:load('lastFull',0),rapidSrc:load('rapidSrc','Mercari')};
+ url:load('url','https://script.google.com/macros/s/AKfycbzprA4ZzrbdSkCr7rjl_OpeRm8gnSL_bY7s9WDCoSFnQHzDzV1SSpsMv0F03kx5CPM4/exec'),loc:load('loc',''),stores:load('stores',[]),pw:load('pw',''),queue:load('queue',[]),autoRate:load('autoRate',true),rateDate:load('rateDate',''),minP:load('minP',500),minPct:load('minPct',30),bigP:load('bigP',3000),stock:load('stock',[]),stockF:load('stockF',0.8),sales:load('sales',[]),basket:load('basket',[]),light:load('light',false),fs:load('fs',100),beep:load('beep',true),goal:load('goal',0),allTime:load('allTime',null),log:load('log',[]),compact:load('compact',false),salesSkipped:load('salesSkipped',[]),offerBasis:load('offerBasis','store'),storePct:load('storePct',100),lastCon:load('lastCon',''),lastFmt:load('lastFmt','CIB'),dataMode:load('dataMode','auto'),lastFull:load('lastFull',0),rapidSrc:load('rapidSrc','Mercari')};
 const save=()=>{try{Object.keys(S).forEach(k=>localStorage.setItem('rh_'+k,JSON.stringify(S[k])))}catch(e){}};
 let cart=[],hits=[],con='All',formMode='comp';
 
@@ -365,7 +365,7 @@ const ageTxt=c=>{if(!c.compUSD)return '';if(!c.compDate)return ' | <span class="
 const norm=s=>String(s||'').trim().toLowerCase();
 const stSold=r=>/sold/i.test(r.status)||!!r.saleDate;
 const typeNorm=t=>({'super famicom':'sfc','gb':'game boy','gbc':'game boy color'}[norm(t)]||norm(t));
-const stMatch=(r,c)=>typeNorm(r.type)===norm(c.console)&&r.format===c.format&&(r.jan&&c.code?r.jan===c.code:norm(r.name)===norm(c.title));
+const stMatch=(r,c)=>typeNorm(r.type)===norm(c.console)&&r.format===c.format&&((r.jan&&c.code&&codeKey(r.jan)===codeKey(c.code))||tkey(r.name)===tkey(c.title));
 const ownN=c=>[...(S.stock.length?[]:S.inv).filter(i=>i.status!=='sold'&&i.console===c.console&&i.format===c.format&&(c.code?i.code===c.code:i.title===c.title)),
  ...S.stock.filter(r=>!stSold(r)&&stMatch(r,c)).map(r=>({rank:(r.rank?r.rank+' ':'')+(r.status||'in stock')}))];
 const ST_STATUS=['Need to test','Need photos','On eBay','Shipped','Need to buy box','Need to buy manual'];
@@ -393,17 +393,19 @@ const buyLine=(c,i)=>{const b=buyStats(c);if(!b)return '';
  const atTxt=hr?' <b>At '+esc(here.name)+' you paid '+yen(hr.p)+' last time ('+esc(hr.d)+').</b>':'';
  return `<div class="text-xs text-sky-300">🛒 You've bought this ${b.n}x: lowest ${yen(b.min)}${b.minLoc?' ('+esc(b.minLoc)+')':''}, highest ${yen(b.max)}, last ${yen(b.last.price)}${b.last.date?' on '+esc(b.last.date):''}.${atTxt}${better?` <button class="underline" data-a="setLow" data-i="${i}">Save as lowest price</button>`:''}</div>`};
 let salesMsg='';
-const saleStats=c=>{
- const m=S.sales.filter(x=>x.format===c.format&&typeNorm(x.type)===norm(c.console)&&((x.jan&&c.code&&x.jan===c.code)||norm(x.name)===norm(c.title)));
+const saleStats=(c,other)=>{
+ const m=S.sales.filter(x=>(other?x.format!==c.format:x.format===c.format)&&typeNorm(x.type)===norm(c.console)&&((x.jan&&c.code&&codeKey(x.jan)===codeKey(c.code))||tkey(x.name)===tkey(c.title)));
  if(!m.length)return null;
  m.sort((a,b)=>String(b.saleDate).localeCompare(String(a.saleDate)));
  const r=m.slice(0,5).map(x=>x.net).sort((a,b)=>a-b),h=r.length/2;
  const med=r.length%2?r[(r.length-1)/2]:(r[h-1]+r[h])/2;
  const d=m.map(x=>(new Date(x.saleDate)-new Date(x.purchaseDate))/864e5).filter(x=>isFinite(x)&&x>=0);
- return {n:m.length,medNet:med,compUSD:Math.round(med/(1-S.fee/100)/S.rate*100)/100,last:m[0].saleDate,days:d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null};
+ return {n:m.length,fmt:m[0].format,medNet:med,compUSD:Math.round(med/(1-S.fee/100)/S.rate*100)/100,last:m[0].saleDate,days:d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null};
 };
-const saleLine=(c,i)=>{const t=saleStats(c);if(!t)return '';
- return `<div class="text-xs text-sky-300">📈 You've sold this ${t.n}x: median net ${yen(t.medNet)} (about $${t.compUSD} as a comp)${t.days!==null?', about '+t.days+' days from purchase to sale':''}, last sold ${esc(t.last)}. <button class="underline" data-a="useSale" data-i="${i}">Use as comp</button></div>`};
+const saleLine=(c,i)=>{const t=saleStats(c);
+ if(!t){const o=saleStats(c,true);return o?`<div class="text-xs text-gray-400">📈 You sold this game ${o.n}x as ${esc(o.fmt)} (median net ${yen(o.medNet)}). That is a different condition, so it is not used as a comp.</div>`:''}
+ return `<div class="text-xs text-sky-300">📈 You've sold this ${t.n}x: median net ${yen(t.medNet)} (about $${t.compUSD} as a comp)${t.days!==null?', about '+t.days+' days from purchase to sale':''}, last sold ${esc(t.last)}.${i===null||i===undefined?'':` <button class="underline" data-a="useSale" data-i="${i}">Use as comp</button>`}</div>`};
+const saleTop=(c,i)=>c.compUSD>0?'':saleLine(c,i);
 function salesNote(){
  if(salesMsg)return ' Sales: '+salesMsg;
  if(!S.sales.length)return '';
@@ -532,7 +534,7 @@ function sync(fresh){
   if(d.comps&&d.comps.length)S.comps=d.comps.map(c=>({...c,storePriceJPY:+c.storePriceJPY,lowestJPY:+c.lowestJPY,compUSD:+c.compUSD}));
   if(d.stock){if(d.stock.rows){S.stock=d.stock.rows;stMsg=d.stock.missing&&d.stock.missing.length?'Columns not found in STOCK: '+d.stock.missing.join(', '):''}else stMsg=d.stock.error||''}
   if(d.allTime)S.allTime=d.allTime;
-  if(Array.isArray(d.sales)){S.sales=d.sales;salesMsg=''}else if(d.sales&&d.sales.error)salesMsg=d.sales.error;
+  if(Array.isArray(d.sales)){S.sales=d.sales.filter(x=>!x.skipped);S.salesSkipped=d.sales.filter(x=>x.skipped);salesMsg=''}else if(d.sales&&d.sales.error)salesMsg=d.sales.error;
   const kept=!d.inv||(d.inv.length===0&&S.inv.length>0);
   if(!kept)S.inv=d.inv.map(c=>({...c,paidJPY:+c.paidJPY,compUSD:+c.compUSD}));
   lastSyncT=Date.now();S.lastFull=lastSyncT;showAgo();save();renderAll();setSync(kept&&S.inv.length?'Sheet has no inventory - kept phone copy':'Synced');
@@ -557,6 +559,7 @@ function search1(){
  $('ownBanner').classList.toggle('hidden',!ow.length||hits.length>3);
  $('ownBanner').textContent='📦 YOU ALREADY HAVE: '+ow.map(i=>{const c=S.comps[i];return c.title+' ('+c.format+') x'+ownN(c).length}).join(', ');
  $('count').textContent=all.length+' in comps database'+(fz?' (close matches - check the code you typed)':'')+(all.length>60?' (showing first 60, search or pick a console to narrow)':'');
+ const virt=virtualMatches(q);virtList=virt;
  $('grid').innerHTML=hits.length?hits.map(i=>{
   const c=S.comps[i],p=net(c)-lowP(c);
   return `<div class="card space-y-3 flex flex-col justify-between">
@@ -566,7 +569,7 @@ function search1(){
    ${ownN(c).length?`<div class="text-sm font-bold text-sky-300">📦 You have ${ownN(c).length} in stock (${ownN(c).map(i=>esc(i.rank)).join(', ')})</div>`:''}
    <div class="text-xs text-gray-400">${esc(c.console)}</div>
     <div class="mt-1 text-base text-gray-300">Lowest seen <span class="px-1.5 py-0.5 rounded bg-white/10 text-xs font-bold text-white">${esc(c.format||'')}</span> <b class="text-white">${lowP(c)?yen(lowP(c)):'not set'}</b>${lowP(c)&&c.location?` <span class="text-xs text-gray-500">(${esc(c.location)})</span>`:''}</div>${sibLine(c)}</div>
-   ${bandBox(c,lowP(c),i,false)}${listLine(c,i)}
+   ${bandBox(c,lowP(c),i,false)}${saleTop(c,i)}${listLine(c,i)}
    <div class="flex gap-2"><input id="px${i}" data-px="${i}" type="number" inputmode="numeric" placeholder="Shelf price ¥" class="inp"><select id="rk${i}" class="inp !w-16 px-1">${['S','A','B','C','D'].map(r=>`<option ${r===(c.rank||'B')?'selected':''}>${r}</option>`).join('')}</select><button class="btn bg-sky-500 text-white shrink-0" data-a="quick" data-i="${i}">⚡ Quick add</button></div>
    <button class="btn w-full bg-[#0b0c10] border border-white/10 text-sky-300" data-a="lowNow" data-i="${i}">📍 Save shelf price as new lowest</button>
    <button class="btn w-full bg-[#0b0c10] border border-white/10 text-white" data-a="bask" data-i="${i}">＋ Add to basket</button>
@@ -587,6 +590,7 @@ function search1(){
    <div class="text-xs text-gray-400">Add it to the comps database or straight into your inventory.</div>
    <div class="flex justify-center gap-2"><button class="btn bg-sky-600 text-white" data-a="add" data-i="comp">New comp</button>
    <button class="btn bg-sky-500 text-white" data-a="add" data-i="inv">Add to inventory</button></div></div>`;
+ if(virt.length)$('grid').innerHTML=(hits.length?$('grid').innerHTML:'')+'<div class="sm:col-span-2 lg:col-span-3 text-xs text-gray-400 pt-2">Also found in your STOCK sheet and sales (not in your comps yet)</div>'+virt.map(virtualCard).join('');
 }
 
 // ---- Tab 2 ----
@@ -1347,6 +1351,32 @@ A.lowNow=i=>{const c=S.comps[i],el=$('px'+i),v=+(el&&el.value)||0;
  post('updateLow',{code:c.code,title:c.title,console:c.console,format:c.format,lowestJPY:v,location:loc});
  save();search1();toast('New lowest price saved: '+yen(v)+(loc?' at '+loc:''))};
 
+// ---- games found only in STOCK / sales ----
+let virtList=[];
+function virtualMatches(q){
+ if(!q)return [];
+ const have=new Set(),haveCode=new Set(),out={},qk=tkey(q),qc=codeKey(q);
+ S.comps.forEach(c=>{have.add(typeNorm(c.console)+'|'+c.format+'|'+tkey(c.title));if(c.code)haveCode.add(codeKey(c.code)+'|'+c.format)});
+ const add=(name,type,format,jan)=>{
+  if(!name||!type)return;
+  const fmt=format==='New'?'CIB':format,key=typeNorm(type)+'|'+fmt+'|'+tkey(name);
+  if(have.has(key)||out[key]||(jan&&haveCode.has(codeKey(jan)+'|'+fmt)))return;
+  if(con!=='All'&&norm(con)!==typeNorm(type))return;
+  if(!(norm(name).includes(q)||(qk.length>=3&&tkey(name).includes(qk))||(jan&&qc.length>=3&&codeKey(jan).includes(qc))))return;
+  out[key]={virtual:true,title:name,console:appConsole(type),format:fmt,code:jan||'',compUSD:0,lowestJPY:0,storePriceJPY:0,location:''};
+ };
+ S.stock.forEach(r=>add(r.name,r.type,r.format,r.jan));
+ S.sales.forEach(x=>add(x.name,x.type,x.format,x.jan));
+ S.salesSkipped.forEach(x=>add(x.name,x.type,x.format,x.jan));
+ return Object.values(out).slice(0,10);
+}
+const virtualCard=(v,vi)=>{
+ const sk=S.salesSkipped.filter(x=>typeNorm(x.type)===norm(v.console)&&tkey(x.name)===tkey(v.title)).length;
+ return `<div class="card space-y-2"><div class="font-bold text-white text-lg">${esc(v.title)}</div><div class="text-xs text-gray-400">${esc(v.console)} | ${esc(v.format)} | not in your comps yet</div>${saleLine(v,null)}${sk?`<div class="text-xs text-amber-300">⚠ ${sk} sold ${sk>1?'copies have':'copy has'} no sale amount in your sheet, so no price can be shown.</div>`:''}${listLine(v,'v'+vi)}<button class="btn bg-sky-500 text-white w-full" data-a="vAdd" data-i="${vi}">＋ Add to my comps</button></div>`};
+A.vAdd=vi=>{const v=virtList[vi];if(!v)return;
+ const c={code:v.code,title:v.title,console:v.console,format:v.format,rank:'',compUSD:0,storePriceJPY:0,lowestJPY:0,location:'',compDate:''};
+ S.comps.unshift(c);post('addComp',c);save();search1();toast('Added to your comps')};
+
 let lastSyncT=0,lastStage=null;
 function showAgo(){const el=$('syncAgo');if(!lastSyncT){el.textContent='';return}
  const m=Math.floor((Date.now()-lastSyncT)/60000);el.textContent=m<1?'updated just now':m<60?'updated '+m+' min ago':'updated '+Math.floor(m/60)+' h ago'}
@@ -1421,7 +1451,8 @@ function renderFix(){
  const box=h=>`<div class="bg-[#0b0c10] rounded-xl p-2">${h}</div>`;
  $('fxBody').innerHTML='<div class="text-xs text-gray-400">STOCK items not matched to a comp</div>'+(st.length?st.map(r=>{const c=closestComp(r.name,r.type,r.format),ci=c?S.comps.indexOf(c):-1;
   return box(`<div class="text-white">${esc(r.name)}</div><div class="text-xs text-gray-500">${esc(r.type)} | ${esc(r.format)}</div>${c?`<div class="text-xs text-sky-300">Did you mean: ${esc(c.title)}${c.code?' ('+esc(c.code)+')':''} <button class="underline" data-a="fxUse" data-i="${r.row}|${ci}">Use this name</button></div>`:''}<button class="text-xs underline" data-a="fxEdit" data-i="${r.row}">Edit</button>`)}).join(''):'<div class="text-xs text-gray-500">All matched.</div>')
-  +'<div class="text-xs text-gray-400 pt-2">Sold items not matched to a comp</div>'+(fxList.length?fxList.slice(0,40).map((x,k)=>box(`<div class="text-white">${esc(x.name)}</div><div class="text-xs text-gray-500">${esc(x.type)} | ${esc(x.format)}</div><button class="text-xs underline" data-a="fxFind" data-i="${k}">Find in comps</button>`)).join(''):'<div class="text-xs text-gray-500">All matched.</div>');
+  +'<div class="text-xs text-gray-400 pt-2">Sold items not matched to a comp</div>'+(fxList.length?fxList.slice(0,40).map((x,k)=>box(`<div class="text-white">${esc(x.name)}</div><div class="text-xs text-gray-500">${esc(x.type)} | ${esc(x.format)}</div><button class="text-xs underline" data-a="fxFind" data-i="${k}">Find in comps</button>`)).join(''):'<div class="text-xs text-gray-500">All matched.</div>')
+  +'<div class="text-xs text-gray-400 pt-2">Sold rows with no sale amount (they cannot give a comp)</div>'+(S.salesSkipped.length?S.salesSkipped.slice(0,40).map(x=>box(`<div class="text-white">${esc(x.name)}</div><div class="text-xs text-gray-500">${esc(x.type)} | ${esc(x.format)} | sold ${esc(x.saleDate||'?')} | fill in TOTAL PAID BY BUYER and SHIPPING COST</div>`)).join(''):'<div class="text-xs text-gray-500">None.</div>');
 }
 A.fxUse=v=>{const [row,ci]=v.split('|'),r=S.stock.find(x=>x.row===+row),c=S.comps[+ci];if(!r||!c)return;
  const f={name:c.title};if(!r.jan&&c.code)f.jan=c.code;
